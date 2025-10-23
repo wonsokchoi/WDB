@@ -1,0 +1,40 @@
+# === Backend (wdb-api) ===
+wdb-api/node_modules/
+wdb-api/dist/
+wdb-api/.env
+wdb-api/.env.local
+wdb-api/.env.*.local
+wdb-api/prisma/.env
+wdb-api/src/generated/
+
+# === Frontend (wdb-app) ===
+wdb-app/node_modules/
+wdb-app/.expo/
+wdb-app/dist/
+wdb-app/.env
+wdb-app/.env.local
+wdb-app/.env.*.local
+
+# === Build outputs ===
+*.log
+*.tgz
+*.tar.gz
+build/
+coverage/
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# === OS ===
+Thumbs.db
+Desktop.ini
+
+# === Temporary ===
+.tmp/
+*.tmp
+.cache/

@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String?  @unique
+  passwordHash  String?
+  nickname      String
+  provider      String?  // 'kakao' | 'google' | 'naver' | 'email'
+  providerId    String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  wallet        UserWallet?
+  transactions  PointTransaction[]
+}
+
+model UserWallet {
+  userId            String   @id
+  pointsBalance     Decimal  @default(30000)
+  pointsEarnedTotal Decimal  @default(30000)
+  pointsSpentTotal  Decimal  @default(0)
+  cashWithdrawnTotal Decimal @default(0)
+  updatedAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+
+model PointTransaction {
+  id          String   @id @default(uuid())
+  userId      String
+  amount      Decimal
+  type        String   // 'signup' | 'battle_entry_fee' | 'battle_prize' | 'vote_bonus' | 'withdraw'
+  description String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
