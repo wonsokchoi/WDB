@@ -15,17 +15,24 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  email         String?  @unique
-  passwordHash  String?
-  nickname      String
-  provider      String?  // 'kakao' | 'google' | 'naver' | 'email'
-  providerId    String?  @unique
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                  String   @id @default(uuid())
+  email               String?  @unique
+  passwordHash        String?
+  nickname            String
+  dancerName          String?
+  mainGenre           String?
+  favoriteGenres      String[] @default([])
+  onboardingCompleted Boolean  @default(false)
+  provider            String?  // 'kakao' | 'google' | 'naver' | 'email'
+  providerId          String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   wallet        UserWallet?
   transactions  PointTransaction[]
+  posts         Post[]
+  votes         Vote[]
+  comments      Comment[]
 }
 
 model UserWallet {
@@ -49,5 +56,116 @@ model PointTransaction {
   createdAt   DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
+}
+
+enum BattleStatus {
+  UPCOMING
+  ACTIVE
+  VOTING
+  COMPLETED
+}
+
+enum DanceStyle {
+  HIPHOP
+  BREAKING
+  POPPING
+  LOCKING
+  KRUMP
+  HOUSE
+  WAACKING
+  FREESTYLE
+  CONTEMPORARY
+  CHOREOGRAPHY
+}
+
+model Battle {
+  id            String       @id @default(uuid())
+  title         String
+  theme         String?
+  danceStyle    DanceStyle
+  startDate     DateTime
+  endDate       DateTime
+  votingEndDate DateTime
+  status        BattleStatus @default(UPCOMING)
+  entryFee      Int          @default(5000) // points
+  firstPrize    Int          @default(100000)
+  secondPrize   Int          @default(50000)
+  thirdPrize    Int          @default(30000)
+  coverImage    String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  posts Post[]
+  votes Vote[]
+}
+
+model Post {
+  id                String     @id @default(uuid())
+  battleId          String
+  userId            String
+  title             String
+  description       String?
+  videoUrl          String
+  thumbnailUrl      String?
+  duration          Int? // seconds
+  danceStyle        DanceStyle
+  views             Int        @default(0)
+  likes             Int        @default(0)
+  commentsCount     Int        @default(0)
+  shares            Int        @default(0)
+  avgWatchTime      Int        @default(0) // seconds
+  isBattleWinner    Boolean    @default(false)
+  rank              Int?
+  totalPointsEarned Decimal    @default(0)
+  isForSale         Boolean    @default(false)
+  salePrice         Decimal?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  battle   Battle    @relation(fields: [battleId], references: [id])
+  creator  User      @relation(fields: [userId], references: [id])
+  votes    Vote[]
+  comments Comment[]
+
+  @@index([battleId])
+  @@index([userId])
+}
+
+enum VoteType {
+  LIKE
+  DISLIKE
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  battleId  String
+  postId    String
+  userId    String
+  voteType  VoteType
+  createdAt DateTime @default(now())
+
+  battle Battle @relation(fields: [battleId], references: [id])
+  post   Post   @relation(fields: [postId], references: [id])
+  voter  User   @relation(fields: [userId], references: [id])
+
+  @@unique([postId, userId]) // 한 사용자는 한 포스트에 한 번만 투표 가능
+  @@index([battleId])
+  @@index([postId])
+  @@index([userId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post Post @relation(fields: [postId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([postId])
+  @@index([userId])
 }
 

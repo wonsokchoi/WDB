@@ -8,6 +8,7 @@
     "start": "node dist/server.js",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
+    "seed": "tsx src/scripts/seed.ts",
     "test": "vitest"
   },
   "devDependencies": {
@@ -22,10 +23,12 @@
   },
   "dependencies": {
     "@prisma/client": "^6.17.1",
+    "axios": "^1.7.9",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "google-auth-library": "latest",
     "jsonwebtoken": "^9.0.2",
     "pino": "^10.1.0",
     "pino-http": "^11.0.0",
